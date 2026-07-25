@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>AnyTranscribe</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    overflow: hidden;
+    font-family: -apple-system, "Hiragino Sans", sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  #wrap {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 296px;
+    min-height: 46px;
+    padding: 8px 16px;
+    border-radius: 23px;
+    background: rgba(24, 24, 30, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    color: #fff;
+    box-sizing: border-box;
+  }
+  #icon { flex: none; width: 18px; height: 18px; position: relative; }
+  #text { min-width: 0; }
+  #title { font-size: 13px; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #sub {
+    font-size: 10.5px;
+    color: rgba(255, 255, 255, 0.55);
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  #bars { flex: none; display: none; align-items: center; gap: 2.5px; height: 22px; }
+  #bars i {
+    width: 3px;
+    height: 12%;
+    border-radius: 2px;
+    background: #ff5f57;
+    transition: height 0.12s ease;
+  }
+
+  /* 赤い録音ドット */
+  #dot {
+    display: none;
+    width: 12px; height: 12px;
+    margin: 3px;
+    border-radius: 50%;
+    background: #ff5f57;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 95, 87, 0.55); }
+    50% { box-shadow: 0 0 0 6px rgba(255, 95, 87, 0); }
+  }
+
+  /* スピナー */
+  #spin {
+    display: none;
+    width: 14px; height: 14px;
+    margin: 1px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    border-top-color: #fff;
+    animation: rot 0.8s linear infinite;
+    box-sizing: border-box;
+  }
+  @keyframes rot { to { transform: rotate(360deg); } }
+
+  #mark { display: none; font-size: 14px; line-height: 18px; text-align: center; width: 18px; }
+
+  [data-state="error"] #sub { -webkit-line-clamp: 3; font-size: 10px; }
+
+  [data-state="recording"] #dot { display: block; }
+  [data-state="recording"] #bars { display: flex; }
+  [data-state="transcribing"] #spin { display: block; }
+  [data-state="done"] #mark, [data-state="error"] #mark, [data-state="ready"] #mark { display: block; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="pill" data-state="ready">
+    <div id="icon"><div id="dot"></div><div id="spin"></div><div id="mark">🎙️</div></div>
+    <div id="bars"></div>
+    <div id="text">
+      <div id="title">AnyTranscribe</div>
+      <div id="sub"></div>
+    </div>
+  </div>
+</div>
+<script>
+  const pill = document.getElementById("pill");
+  const title = document.getElementById("title");
+  const sub = document.getElementById("sub");
+  const mark = document.getElementById("mark");
+  const bars = document.getElementById("bars");
+
+  const NBARS = 12;
+  for (let i = 0; i < NBARS; i++) bars.appendChild(document.createElement("i"));
+  const barEls = bars.querySelectorAll("i");
+
+  function fmt(sec) {
+    const s = Math.floor(sec);
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+
+  function setState(state, message) {
+    pill.dataset.state = state;
+    if (state === "recording") {
+      title.textContent = "録音中 0:00";
+      sub.textContent = (message ? message + " で確定" : "") + " · Esc でキャンセル";
+      barEls.forEach((b) => (b.style.height = "12%"));
+    } else if (state === "transcribing") {
+      title.textContent = "文字起こし中…";
+      sub.textContent = "";
+    } else if (state === "done") {
+      mark.textContent = "✅";
+      title.textContent = "入力しました";
+      sub.textContent = message || "";
+    } else if (state === "error") {
+      mark.textContent = "⚠️";
+      title.textContent = "エラー";
+      sub.textContent = message || "";
+    } else {
+      mark.textContent = "🎙️";
+      title.textContent = "AnyTranscribe";
+      sub.textContent = message || "";
+    }
+  }
+
+  function onLevel(level, elapsed) {
+    if (pill.dataset.state !== "recording") return;
+    title.textContent = "録音中 " + fmt(elapsed);
+    const v = Math.min(1, level * 7);
+    barEls.forEach((b) => {
+      const h = 12 + Math.round(v * 88 * (0.35 + 0.65 * Math.random()));
+      b.style.height = Math.min(100, h) + "%";
+    });
+  }
+
+  window.__TAURI__.event.listen("status", (e) => setState(e.payload.state, e.payload.message));
+  window.__TAURI__.event.listen("level", (e) => onLevel(e.payload.level, e.payload.elapsed));
+</script>
+</body>
+</html>
