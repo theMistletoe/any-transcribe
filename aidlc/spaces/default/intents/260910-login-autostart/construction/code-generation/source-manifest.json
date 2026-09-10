@@ -1,0 +1,11 @@
+{
+  "stage": "code-generation",
+  "version": 1,
+  "writes": [
+    { "path": "src-tauri/src/autostart.rs" },
+    { "path": "src-tauri/src/main.rs" },
+    { "path": "src-tauri/Cargo.toml" },
+    { "path": "src-tauri/Cargo.lock" },
+    { "path": "README.md" }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": ["FR1.1", "FR1.2", "FR1.3", "FR1.4", "FR2.1", "FR2.2", "FR3.1", "FR3.2", "FR3.3", "NFR1", "NFR2", "NFR3", "NFR4", "NFR5"],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "src-tauri/src/autostart.rs" },
+    { "id": "FR1.2", "status": "OK", "target": "src-tauri/src/main.rs" },
+    { "id": "FR1.3", "status": "OK", "target": "src-tauri/src/autostart.rs" },
+    { "id": "FR1.4", "status": "OK", "target": "src-tauri/src/autostart.rs" },
+    { "id": "FR2.1", "status": "OK", "target": "src-tauri/src/main.rs" },
+    { "id": "FR2.2", "status": "OK", "target": "src-tauri/src/main.rs" },
+    { "id": "FR3.1", "status": "OK", "target": "README.md" },
+    { "id": "FR3.2", "status": "OK", "target": "src-tauri/src/main.rs" },
+    { "id": "FR3.3", "status": "OK", "target": "README.md" },
+    { "id": "NFR1", "status": "OK", "target": "src-tauri/src/autostart.rs" },
+    { "id": "NFR2", "status": "OK", "target": "src-tauri/src/autostart.rs" },
+    { "id": "NFR3", "status": "OK", "target": "src-tauri/src/main.rs" },
+    { "id": "NFR4", "status": "OK", "target": "src-tauri/src/autostart.rs" },
+    { "id": "NFR5", "status": "OK", "target": "src-tauri/Cargo.toml" }
+  ]
+}
