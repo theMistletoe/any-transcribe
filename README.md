@@ -27,11 +27,50 @@ OPENAI_API_KEY=sk-...
 mkdir -p ~/.config/anytranscribe && cp .env ~/.config/anytranscribe/.env
 ```
 
-### macOS権限(初回のみ)
+### macOS権限
 
 - **マイク**: 初回録音時にダイアログが出るので許可
 - **アクセシビリティ**(自動ペーストに必要): システム設定 > プライバシーとセキュリティ > アクセシビリティ で AnyTranscribe(開発中はターミナル)をON
   - 未許可でも書き起こし結果はクリップボードに入るので ⌘V で貼り付け可能
+
+#### 再ビルドで .app を差し替えたとき
+
+このアプリは署名していないため、`npm run build` で作り直した .app をインストール先に上書きすると、macOS が別のアプリとみなして**アクセシビリティとマイクの許可が失効します**(⇧⌘Space を押しても反応しない、貼り付けが効かない、といった症状になります)。
+
+差し替えたら次の手順で付け直してください。
+
+```bash
+tccutil reset Accessibility com.motoaki.anytranscribe
+tccutil reset Microphone com.motoaki.anytranscribe
+```
+
+1. 上のコマンドで許可の記録をリセットする
+2. システム設定 > プライバシーとセキュリティ > アクセシビリティ で AnyTranscribe をON(一覧に残っている場合はいったんOFF→ON、無ければ「+」で `/Applications/AnyTranscribe.app` を追加)
+3. アプリを再起動して ⇧⌘Space を押し、出てきたマイクのダイアログを許可
+
+自動起動の登録は起動時に付け直されるので、この作業では触らなくて構いません。
+
+## 自動起動
+
+インストール版(`/Applications/AnyTranscribe.app` など)を一度起動すると、自動的に macOS のログイン項目に登録され、次回以降はログインするだけでメニューバーに常駐します。登録先は `~/Library/LaunchAgents/AnyTranscribe.plist` で、追加の権限やダイアログは不要です。
+
+- 開発ビルド(`npm run dev` / `cargo build` のバイナリ)では登録されません
+- 何度起動しても登録は 1 件のまま上書きされます
+
+### 解除方法
+
+次のどちらかで解除できます。
+
+- **システム設定 > 一般 > ログイン項目** で AnyTranscribe をオフにする(macOS 13 以降は「バックグラウンドでの実行を許可」側に表示されます)
+- ターミナルから解除フラグ付きで実行する:
+
+  ```bash
+  /Applications/AnyTranscribe.app/Contents/MacOS/any-transcribe --disable-autostart
+  ```
+
+  成功すると「自動起動を解除しました」と表示され、終了コード 0 で終了します。
+
+**注意**: 解除後に .app を手動で起動すると、再びログイン項目に登録されます。自動起動を止めたままにしたい場合は、手動起動のたびに解除してください。
 
 ## 開発
 

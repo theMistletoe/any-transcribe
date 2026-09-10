@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod audio;
+mod autostart;
 mod config;
 mod inject;
 mod transcribe;
@@ -39,9 +40,22 @@ struct AppState {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    if args.len() >= 3 && args[1] == "--transcribe-file" {
-        selftest(&args[2]);
-        return;
+    match autostart::parse_cli(&args) {
+        autostart::CliAction::TranscribeFile(path) => {
+            selftest(&path);
+            return;
+        }
+        autostart::CliAction::DisableAutostart => match autostart::disable() {
+            Ok(()) => {
+                println!("自動起動を解除しました");
+                return;
+            }
+            Err(e) => {
+                eprintln!("{e}");
+                std::process::exit(1);
+            }
+        },
+        autostart::CliAction::Run => {}
     }
 
     let cfg = config::load();
@@ -83,6 +97,13 @@ fn main() {
                 session: AtomicU64::new(0),
                 status_gen: AtomicU64::new(0),
             });
+
+            // インストール版 .app の起動時にログイン項目へ登録する（開発ビルドでは何もしない）。
+            // 登録失敗は起動を止める理由にならないため、警告を出して続行する。
+            match autostart::enable_if_bundled() {
+                Ok(Some(_)) | Ok(None) => {}
+                Err(e) => eprintln!("{e}（起動は続行します）"),
+            }
 
             app.global_shortcut().register(main_shortcut)?;
             setup_tray(app)?;

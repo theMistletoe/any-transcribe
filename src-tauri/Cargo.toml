@@ -19,6 +19,7 @@ hound = "3.5"
 arboard = "3"
 enigo = "0.6"
 dotenvy = "0.15"
+auto-launch = "0.5"
 
 [profile.release]
 strip = true
